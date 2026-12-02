@@ -33,7 +33,7 @@ public class HealthController {
         boolean aiOk = false;
         try {
             String version = jdbc.queryForObject("SELECT value FROM app_metadata WHERE key = ?", String.class, "schema_version");
-            dbOk = "2".equals(version);
+            dbOk = "3".equals(version);
             result.put("database", Map.of("status", dbOk ? "UP" : "DOWN", "schemaVersion", version == null ? "unknown" : version));
         } catch (Exception ex) {
             result.put("database", Map.of("status", "DOWN"));

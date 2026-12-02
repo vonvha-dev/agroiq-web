@@ -2,7 +2,8 @@ export type Role = 'ADMIN' | 'SUPERVISOR' | 'OPERARIO' | 'COMPRADOR';
 export interface User { id: string; email: string; name: string; role: Role; companyId: string | null; companyName: string | null }
 export interface Batch { id: string; packing: string; origin: string; fechaRecepcion: string; pesoKg: number; observaciones: string; responsable: string; creadoEn: string; total: number; revisadas: number }
 export interface Detection { label: string; confidence: number; bbox: number[] }
-export interface Prediction { modelVersion: string; device: string; imageWidth: number; imageHeight: number; detections: Detection[]; suggestedCategory: string | null; inferenceTimeMs: number }
+export type Measurement = { status: 'NOT_MEASURED'; reason: string } | { status: 'ESTIMATED'; method: string; markerId: number; markerMm: number; diameterMm: number; lengthMm: number; fruitBox: number[][]; markerCorners: number[][]; note: string };
+export interface Prediction { modelVersion: string; device: string; imageWidth: number; imageHeight: number; detections: Detection[]; suggestedCategory: string | null; inferenceTimeMs: number; measurement?: Measurement }
 export interface Inspection { id: string; filename: string; category: string | null; note: string | null; prediction: Prediction; fecha: string; reviewedAt: string | null }
 const KEY = 'agroiq.auth.v2';
 export function token() { return sessionStorage.getItem(KEY); }

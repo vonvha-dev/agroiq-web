@@ -8,6 +8,8 @@ from pathlib import Path
 from threading import Lock
 
 import torch
+import numpy as np
+from app.measurement import measure, unavailable
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from ultralytics import YOLO
@@ -102,8 +104,14 @@ def predict(file: UploadFile = File(...)):
             detections.append({'label': label, 'confidence': round(float(box.conf.item()), 5),
                                'bbox': [round(float(v), 2) for v in box.xyxy[0].cpu().tolist()]})
         elapsed = round((time.perf_counter() - started)*1000, 2)
+    try:
+        measurement = measure(np.asarray(image))
+    except Exception:
+        log.exception('Measurement failed; preserving YOLO prediction')
+        measurement = unavailable('No se pudo medir el calibre; la clasificación sigue disponible.')
     candidate = suggest([d['label'] for d in detections if d['confidence'] >= 0.60])
     return {'provider': 'local-yolo', 'modelVersion': 'avocado.pt', 'device': app.state.runtime['device'],
             'imageWidth': image.width, 'imageHeight': image.height, 'detections': detections,
             'suggestedCategory': candidate, 'reviewRequired': True,
-            'inspectionStatus': 'PENDIENTE_REVISION', 'inferenceTimeMs': elapsed}
+            'inspectionStatus': 'PENDIENTE_REVISION', 'inferenceTimeMs': elapsed,
+            'measurement': measurement}

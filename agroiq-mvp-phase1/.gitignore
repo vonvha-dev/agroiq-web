@@ -7,3 +7,6 @@
 *.pt
 *.onnx
 *.pth
+
+/backups/
+__pycache__/
