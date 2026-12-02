@@ -1,0 +1,8 @@
+.git
+node_modules
+agroiq-mvp-phase1
+.env*
+dist*
+coverage
+reference
+*.zip

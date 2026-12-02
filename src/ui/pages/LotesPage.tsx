@@ -1,19 +1,4 @@
-import { Link } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function LotesPage() {
-  return (
-    <EnConstruccion
-      titulo="Lotes de descarte"
-      historia="PB-03 · PB-05"
-      sprint="Sprint 02"
-      descripcion="Registra un lote del área de descarte, carga sus imágenes y obtén su clasificación por tipo de defecto."
-    >
-      <div className="actions">
-        <Link className="btn" to="/lotes/nuevo">
-          Registrar lote
-        </Link>
-      </div>
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {api,errorText,type Batch} from '../../data/api';
+export default function LotesPage(){const [rows,setRows]=useState<Batch[]|null>(null),[err,setErr]=useState('');useEffect(()=>{api<Batch[]>('/batches').then(setRows).catch(e=>setErr(errorText(e)));},[]);return <div className="view"><div className="head"><h1>Lotes de descarte</h1><p>Registros de tu empresa · PostgreSQL</p><Link className="btn" to="/lotes/nuevo">Registrar lote</Link></div><section className="panel"><p role="alert">{err}</p>{rows===null&&!err?<p>Cargando…</p>:rows?.length===0?<p>Todavía no tienes lotes.</p>:<div className="mvp-table"><table><thead><tr><th>Lote</th><th>Procedencia</th><th>Peso</th><th>Revisión</th></tr></thead><tbody>{rows?.map(b=><tr key={b.id}><td><Link to={`/lotes/${b.id}`}>{b.id}</Link></td><td>{b.origin}</td><td>{b.pesoKg} kg</td><td>{b.revisadas}/{b.total}</td></tr>)}</tbody></table></div>}</section></div>;}

@@ -1,14 +1,5 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function FichaLotePage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Ficha del lote ${id}`}
-      historia="PB-05"
-      sprint="Sprint 03"
-      descripcion="Trazabilidad del lote: datos de registro, imágenes, clasificación y eventos."
-    />
-  );
-}
+import {useEffect,useState} from 'react';
+import {useParams,Link} from 'react-router-dom';
+import {api,errorText,type Batch} from '../../data/api';
+interface Event {kind:string;detail:string;fecha:string;actor:string}
+export default function FichaLotePage(){const {id=''}=useParams();const [b,setB]=useState<Batch|null>(null),[events,setEvents]=useState<Event[]>([]),[err,setErr]=useState('');useEffect(()=>{setB(null);setErr('');Promise.all([api<Batch>(`/batches/${id}`),api<Event[]>(`/batches/${id}/events`)]).then(([batch,ev])=>{setB(batch);setEvents(ev);}).catch(e=>setErr(errorText(e)));},[id]);return <div className="view"><div className="head"><h1>Ficha {id}</h1></div><p role="alert">{err}</p>{b&&<><section className="panel"><h2>{b.packing}</h2><p>Procedencia: {b.origin} · Recepción: {b.fechaRecepcion}</p><p>Peso registrado: <strong>{b.pesoKg} kg</strong> · Responsable: {b.responsable}</p><p>Inspecciones: {b.total} · Revisadas: {b.revisadas}</p><p>{b.observaciones}</p><div className="actions"><Link className="btn" to={`/lotes/${id}/imagenes`}>Inspeccionar fruta</Link><Link className="btn ghost" to={`/lotes/${id}/clasificacion`}>Ver clasificación</Link></div></section><section className="panel"><h2>Trazabilidad</h2>{events.map((e,i)=><p key={i}><strong>{e.kind}</strong> · {e.detail}<br/><small>{e.actor} · {e.fecha}</small></p>)}</section></>}</div>;}

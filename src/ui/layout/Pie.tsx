@@ -4,8 +4,7 @@ export const CREDITO_IMAGENES =
 export function Pie() {
   return (
     <footer className="note">
-      AgroIQ · Prototipo funcional (FIIS-UNI, Gestión de Proyectos 2026-II). Clasificación por
-      etiquetas manuales o simulada; precios ilustrativos; publicación de prueba sin pagos.{' '}
+      AgroIQ · Prototipo funcional (FIIS-UNI, Gestión de Proyectos 2026-II). Inferencia local real con revisión humana; valorización y operaciones B2B pendientes de integración.{' '}
       {CREDITO_IMAGENES}
     </footer>
   );

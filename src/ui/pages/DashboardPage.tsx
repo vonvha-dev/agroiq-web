@@ -1,17 +1,5 @@
-import { Link } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-import { useContextoApp } from '../contexto';
-
-export default function DashboardPage() {
-  const { loteContexto } = useContextoApp();
-  return (
-    <EnConstruccion
-      titulo="Dashboard de merma"
-      historia="PB-07"
-      sprint="Sprint 03"
-      descripcion="Volumen y distribución de defectos de los lotes clasificados, filtrados por fecha y packing."
-    >
-      {loteContexto && <Link to={`/lotes/${loteContexto}`}>Volver al lote {loteContexto}</Link>}
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {api,errorText} from '../../data/api';
+import {CLASES} from '../../domain/catalogos';
+interface Stats {totals:{lotes:number;kg:number};categories:{category:string;total:number}[]}
+export default function DashboardPage(){const [data,setData]=useState<Stats|null>(null),[err,setErr]=useState('');useEffect(()=>{api<Stats>('/dashboard').then(setData).catch(e=>setErr(errorText(e)));},[]);return <div className="view"><div className="head"><h1>Dashboard de merma</h1><p>Indicadores reales de tu empresa. El peso registrado no equivale al peso inspeccionado.</p></div><p role="alert">{err}</p>{data&&<><div className="grid3"><section className="panel"><h2>Lotes registrados</h2><strong className="mvp-kpi">{data.totals.lotes}</strong></section><section className="panel"><h2>Peso registrado</h2><strong className="mvp-kpi">{data.totals.kg} kg</strong></section><section className="panel"><h2>Inspecciones</h2><strong className="mvp-kpi">{data.categories.reduce((a,x)=>a+x.total,0)}</strong></section></div><section className="panel"><h2>Distribución por categoría confirmada</h2>{data.categories.map(x=><div key={x.category}><p>{CLASES.find(c=>c.id===x.category)?.nombre??'Pendiente de revisión'} · {x.total}</p><progress max={Math.max(1,data.categories.reduce((a,b)=>a+b.total,0))} value={x.total}/></div>)}</section></>}</div>;}

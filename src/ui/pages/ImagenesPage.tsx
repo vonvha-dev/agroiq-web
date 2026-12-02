@@ -1,14 +1,4 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function ImagenesPage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Cargar imágenes · ${id}`}
-      historia="PB-02/04"
-      sprint="Sprint 03"
-      descripcion="Carga de imágenes JPG o PNG y de la hoja de etiquetas CSV de la muestra."
-    />
-  );
-}
+import {useEffect,useRef,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import {api,errorText} from '../../data/api';
+export default function ImagenesPage(){const {id=''}=useParams();const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState(''),[camera,setCamera]=useState(false);const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false;stream.current?.getTracks().forEach(t=>t.stop());};},[]);useEffect(()=>{if(camera&&video.current)video.current.srcObject=stream.current;},[camera]);function stop(){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setCamera(false);}async function open(){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(!alive.current){s.getTracks().forEach(t=>t.stop());return;}stream.current=s;setCamera(true);}catch(e){setMsg(errorText(e));}}function capture(){const v=video.current;if(!v||!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d')?.drawImage(v,0,0);c.toBlob(blob=>{if(blob)setFile(new File([blob],`captura-${Date.now()}.jpg`,{type:'image/jpeg'}));},'image/jpeg',0.92);stop();}async function send(){if(!file)return;setBusy(true);setMsg('Analizando… la primera predicción puede tardar más.');try{const data=new FormData();data.append('file',file);await api(`/batches/${id}/inspections`,{method:'POST',body:data});setFile(null);setMsg('Predicción guardada correctamente. Carga otra fruta o revisa los resultados.');}catch(e){setMsg(errorText(e));}finally{setBusy(false);}}return <div className="view"><div className="head"><h1>Inspección · {id}</h1><p>Una fruta por imagen. La IA propone; el supervisor confirma.</p></div><section className="panel mvp-form"><label>Fotografía (JPEG, PNG o WEBP)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>setFile(e.target.files?.[0]??null)}/></label>{camera?<><video ref={video} autoPlay muted playsInline style={{maxWidth:'100%'}}/><div className="actions"><button className="btn" onClick={capture}>Capturar</button><button className="btn ghost" onClick={stop}>Cerrar cámara</button></div></>:<button className="btn ghost" disabled={busy} onClick={()=>void open()}>Abrir webcam</button>}<p>{file?.name??'Ninguna imagen seleccionada'}</p><button className="btn" disabled={!file||busy} onClick={()=>void send()}>{busy?'Procesando…':'Analizar y guardar'}</button><p role="status">{msg}</p><Link to={`/lotes/${id}/clasificacion`}>Ver resultados de clasificación</Link></section></div>;}

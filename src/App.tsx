@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ContextoAppProvider } from './ui/contexto';
 import { Layout } from './ui/layout/Layout';
+import { AuthGate } from './ui/auth';
 
 const LotesPage = lazy(() => import('./ui/pages/LotesPage'));
 const NuevoLotePage = lazy(() => import('./ui/pages/NuevoLotePage'));
@@ -21,6 +22,7 @@ const NoEncontradaPage = lazy(() => import('./ui/pages/NoEncontradaPage'));
 export function App() {
   return (
     <HashRouter>
+      <AuthGate>
       <ContextoAppProvider>
         <Routes>
           <Route element={<Layout />}>
@@ -41,6 +43,7 @@ export function App() {
           </Route>
         </Routes>
       </ContextoAppProvider>
+      </AuthGate>
     </HashRouter>
   );
 }

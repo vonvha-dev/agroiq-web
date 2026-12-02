@@ -1,0 +1,43 @@
+name: agroiq-mvp
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: agroiq
+      POSTGRES_USER: agroiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copia .env.example a .env y configura POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U agroiq -d agroiq']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  ai-service:
+    build: ./ai-service
+    environment:
+      AI_DEVICE: cpu
+    ports:
+      - '127.0.0.1:8000:8000'
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/agroiq
+      SPRING_DATASOURCE_USERNAME: agroiq
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD}
+      AI_BASE_URL: http://ai-service:8000
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+volumes:
+  pgdata:

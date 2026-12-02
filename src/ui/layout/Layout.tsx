@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, type MouseEvent } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useContextoApp } from '../contexto';
+import { useAuth } from '../auth';
 import { BarraPasos } from './BarraPasos';
 import { Cabecera } from './Cabecera';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -10,6 +11,7 @@ const RUTAS_COMPRADOR = ['/marketplace', '/acerca'];
 
 export function Layout() {
   const { perfil } = useContextoApp();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const primera = useRef(true);
@@ -25,6 +27,7 @@ export function Layout() {
   }, [pathname]);
 
   // El comprador solo ve Marketplace y Acerca (D10).
+  if (user.role === 'ADMIN' && !['/configuracion','/acerca'].includes(pathname)) return <Navigate to="/configuracion" replace />;
   if (perfil === 'comprador' && !RUTAS_COMPRADOR.some((r) => pathname.startsWith(r))) {
     return <Navigate to="/marketplace" replace />;
   }
@@ -36,7 +39,7 @@ export function Layout() {
       </a>
       <Cabecera />
       <div className="wrap">
-        {perfil === 'packing' && <BarraPasos />}
+        {perfil === 'packing' && user.role !== 'ADMIN' && <BarraPasos />}
         <main id="contenido" ref={main} tabIndex={-1}>
           <ErrorBoundary key={pathname}>
             <Suspense

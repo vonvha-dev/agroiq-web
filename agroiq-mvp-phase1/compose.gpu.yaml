@@ -1,0 +1,5 @@
+services:
+  ai-service:
+    environment:
+      AI_DEVICE: cuda
+    gpus: all

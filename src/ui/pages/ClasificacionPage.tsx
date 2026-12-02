@@ -1,17 +1,8 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-import { AvisoSimulado } from '../layout/AvisoSimulado';
-
-export default function ClasificacionPage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Clasificación · ${id}`}
-      historia="PB-02/04"
-      sprint="Sprint 03"
-      descripcion="Cada fruta recibe una de las cinco categorías definidas para AgroIQ."
-    >
-      <AvisoSimulado tipo="clasificacion" />
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import {api,errorText,imageBlob,jsonBody,type Inspection} from '../../data/api';
+import {CLASES} from '../../domain/catalogos';
+import {useAuth} from '../auth';
+const labels:Record<string,string>={'Black or Brown Spots':'Manchas negras o marrones',Good:'Visualmente sana','Physical Damage':'Daño mecánico',Suffocation:'Asfixia'};
+function Card({id,item,refresh}:{id:string;item:Inspection;refresh:()=>void}){const {user}=useAuth();const [url,setUrl]=useState(''),[category,setCategory]=useState(item.category??(item.prediction.suggestedCategory==='DANO_MECANICO'?'dm':item.prediction.suggestedCategory==='DANO_PIEL'?'dp':'')),[note,setNote]=useState(item.note??''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);const base=`/batches/${id}/inspections/${item.id}`;useEffect(()=>{let cancelled=false,objectUrl='';imageBlob(`${base}/image`).then(blob=>{if(!cancelled){objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);}}).catch(e=>{if(!cancelled)setErr(errorText(e));});return()=>{cancelled=true;if(objectUrl)URL.revokeObjectURL(objectUrl);};},[base]);async function review(){setBusy(true);setErr('');try{await api(`${base}/review`,{method:'PATCH',body:jsonBody({category,note})});refresh();}catch(e){setErr(errorText(e));}finally{setBusy(false);}}const p=item.prediction;return <article className="panel grid2"><div>{url&&<div className="mvp-photo"><img src={url} alt={item.filename}/><svg viewBox={`0 0 ${p.imageWidth} ${p.imageHeight}`} preserveAspectRatio="none" aria-hidden="true">{p.detections.map((d,i)=><rect key={i} x={d.bbox[0]} y={d.bbox[1]} width={(d.bbox[2]??0)-(d.bbox[0]??0)} height={(d.bbox[3]??0)-(d.bbox[1]??0)} fill="none" stroke="#ff4136" strokeWidth={Math.max(p.imageWidth,p.imageHeight)/150}/>)}</svg></div>}<small>{item.filename}</small></div><div className="mvp-form"><h2>{item.category?'Revisada':'Pendiente de revisión'}</h2><small>{p.modelVersion} · {p.device} · {p.inferenceTimeMs.toFixed(1)} ms</small>{p.detections.length===0?<p>Sin detecciones. No significa fruta sana.</p>:p.detections.map((d,i)=><p key={i}>{labels[d.label]??d.label}: <strong>{(d.confidence*100).toFixed(1)}%</strong></p>)}<p>Resultado confirmado: {CLASES.find(c=>c.id===item.category)?.nombre??'Sin confirmar'}</p>{user.role==='SUPERVISOR'&&<><label>Categoría final<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">Seleccionar después de revisar</option>{CLASES.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label><label>Motivo o evidencia de revisión<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000}/></label><p><small>Plagas, calibre y aptitud de exportación necesitan verificación independiente; la IA no los certifica.</small></p><button className="btn" disabled={busy||!category||!note.trim()} onClick={()=>void review()}>Guardar revisión</button></>}<p role="alert">{err}</p></div></article>;}
+export default function ClasificacionPage(){const {id=''}=useParams();const [rows,setRows]=useState<Inspection[]>([]),[err,setErr]=useState(''),[loading,setLoading]=useState(true);function refresh(){api<Inspection[]>(`/batches/${id}/inspections`).then(setRows).catch(e=>setErr(errorText(e))).finally(()=>setLoading(false));}useEffect(()=>{setLoading(true);refresh();},[id]);return <div className="view"><div className="head"><h1>Clasificación · {id}</h1><p>Predicciones reales, conservadas junto con las decisiones del supervisor.</p><Link className="btn" to={`/lotes/${id}/imagenes`}>Inspeccionar otra fruta</Link></div><p role="alert">{err}</p>{loading?<p>Cargando…</p>:rows.length===0?<p>No hay inspecciones todavía.</p>:rows.map(r=><Card key={r.id} id={id} item={r} refresh={refresh}/>)}</div>;}
