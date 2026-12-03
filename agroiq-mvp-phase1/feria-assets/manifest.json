@@ -1,0 +1,222 @@
+[
+  {
+    "file": "palta-0-01.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_15_jpg.rf.dd446196b60197a20ca5e925d88eb477.jpg"
+  },
+  {
+    "file": "palta-0-02.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_37_jpg.rf.d2cecaaf963016adb406bf830dae04c7.jpg"
+  },
+  {
+    "file": "palta-0-03.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_54_jpg.rf.23660f1ac51e1860fec763018505c2d9.jpg"
+  },
+  {
+    "file": "palta-0-04.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_5_jpg.rf.d73db8163d076169c50066ee83e24a99.jpg"
+  },
+  {
+    "file": "palta-0-05.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_63_jpg.rf.0b8e6bbf348d6c2b134ffcd5e71dc359.jpg"
+  },
+  {
+    "file": "palta-0-06.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_68_jpg.rf.c3ad731b7b34fcbf036416174113d4e4.jpg"
+  },
+  {
+    "file": "palta-0-07.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_80_jpg.rf.daa3221071163f6dab75e51c1f0d7072.jpg"
+  },
+  {
+    "file": "palta-0-08.jpg",
+    "class": 0,
+    "source": "test/images/black-spots_84_jpg.rf.55746262799044ea2d92986cce1ad85c.jpg"
+  },
+  {
+    "file": "palta-0-09.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_10_jpg.rf.38011d814133820d81a207feb10afd4d.jpg"
+  },
+  {
+    "file": "palta-0-10.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_11_jpg.rf.80a910b50df516bc99813b27f3ad38db.jpg"
+  },
+  {
+    "file": "palta-0-11.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_21_jpg.rf.d56318c6e8f6c86cc64e607943eff90d.jpg"
+  },
+  {
+    "file": "palta-0-12.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_24_jpg.rf.bd59b7039a8e208922b829df3d1a344b.jpg"
+  },
+  {
+    "file": "palta-0-13.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_27_jpg.rf.5dab99a238aea764d75eb7e65d47bded.jpg"
+  },
+  {
+    "file": "palta-0-14.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_3_jpg.rf.81f0ddad2277d99511001fa89fa3c206.jpg"
+  },
+  {
+    "file": "palta-0-15.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_49_jpg.rf.d0a88b4a2956049749cce6cd3242c846.jpg"
+  },
+  {
+    "file": "palta-0-16.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_52_jpg.rf.b2677af5f2379569c62fd5e0397d102c.jpg"
+  },
+  {
+    "file": "palta-0-17.jpg",
+    "class": 0,
+    "source": "valid/images/black-spots_57_jpg.rf.831f051618f9276ced7730c63bb4abc2.jpg"
+  },
+  {
+    "file": "palta-1-01.jpg",
+    "class": 1,
+    "source": "test/images/healthy_20_jpg.rf.7c2f876f03fe4afb32dca59bbf1fe138.jpg"
+  },
+  {
+    "file": "palta-1-02.jpg",
+    "class": 1,
+    "source": "test/images/healthy_29_jpg.rf.63eb15eaa5ea74018794bd0d81379342.jpg"
+  },
+  {
+    "file": "palta-1-03.jpg",
+    "class": 1,
+    "source": "test/images/healthy_46_jpg.rf.59ec9ed2a0380d12c1f40baf4d6f247e.jpg"
+  },
+  {
+    "file": "palta-1-04.jpg",
+    "class": 1,
+    "source": "test/images/healthy_4_jpg.rf.bb13206ca3bc17850b587d6cdfa8e5a9.jpg"
+  },
+  {
+    "file": "palta-1-05.jpg",
+    "class": 1,
+    "source": "test/images/healthy_63_jpg.rf.4b39822de0f73e481f90b3112012bc95.jpg"
+  },
+  {
+    "file": "palta-2-01.jpg",
+    "class": 2,
+    "source": "test/images/damaged_11_jpg.rf.279d3c06767a5c3f99ac549dce290888.jpg"
+  },
+  {
+    "file": "palta-2-02.jpg",
+    "class": 2,
+    "source": "test/images/damaged_16_jpg.rf.88b8768e4e04c0adea1cafad68f31727.jpg"
+  },
+  {
+    "file": "palta-2-03.jpg",
+    "class": 2,
+    "source": "test/images/damaged_24_jpg.rf.110b69a4f8c31c4b4d9683d9d3ead8fa.jpg"
+  },
+  {
+    "file": "palta-2-04.jpg",
+    "class": 2,
+    "source": "test/images/damaged_29_jpg.rf.c4650679345457e57430cbc13ce9c96c.jpg"
+  },
+  {
+    "file": "palta-2-05.jpg",
+    "class": 2,
+    "source": "test/images/damaged_2_jpg.rf.bedfe03831bae62fdab0051db1a3bee3.jpg"
+  },
+  {
+    "file": "palta-2-06.jpg",
+    "class": 2,
+    "source": "test/images/damaged_38_jpg.rf.6b1508186a2a5f41ad22f2a41b36b354.jpg"
+  },
+  {
+    "file": "palta-2-07.jpg",
+    "class": 2,
+    "source": "test/images/damaged_47_jpg.rf.d9fb64afb0bce218d2a8b1a1f5e3b3dd.jpg"
+  },
+  {
+    "file": "palta-2-08.jpg",
+    "class": 2,
+    "source": "test/images/damaged_53_jpg.rf.5048a6baf5caa1d5197dc2dd0b942f8e.jpg"
+  },
+  {
+    "file": "palta-2-09.jpg",
+    "class": 2,
+    "source": "test/images/damaged_62_jpg.rf.07c0521b4d7bbaeb9f00d09e4e11c580.jpg"
+  },
+  {
+    "file": "palta-2-10.jpg",
+    "class": 2,
+    "source": "test/images/damaged_87_jpg.rf.65111916ac00a058495c12a3a71f879b.jpg"
+  },
+  {
+    "file": "palta-2-11.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_18_jpg.rf.1a31457235990465b31824204f440739.jpg"
+  },
+  {
+    "file": "palta-2-12.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_25_jpg.rf.02b218972b8d037885e4e4ebd6903355.jpg"
+  },
+  {
+    "file": "palta-2-13.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_28_jpg.rf.139deed7dbdf169672a9af77d17671f4.jpg"
+  },
+  {
+    "file": "palta-2-14.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_33_jpg.rf.00405b198b76c88e9191362069f4bade.jpg"
+  },
+  {
+    "file": "palta-2-15.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_63_jpg.rf.d8156a965f0b2c3ffbc88bb3f9b8f453.jpg"
+  },
+  {
+    "file": "palta-2-16.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_65_jpg.rf.316f3f24bbf66c5ec8abef047fc2bf75.jpg"
+  },
+  {
+    "file": "palta-2-17.jpg",
+    "class": 2,
+    "source": "valid/images/damaged_67_jpg.rf.669f724b45dc6e27b709a0c8fdaab417.jpg"
+  },
+  {
+    "file": "palta-3-01.jpg",
+    "class": 3,
+    "source": "test/images/rotting_44_jpg.rf.183560274e86ed3a29fc7371ceaa8ce1.jpg"
+  },
+  {
+    "file": "palta-3-02.jpg",
+    "class": 3,
+    "source": "test/images/rotting_49_jpg.rf.0f2179837d7aba923ea93d01d21143c3.jpg"
+  },
+  {
+    "file": "palta-3-03.jpg",
+    "class": 3,
+    "source": "test/images/rotting_55_jpg.rf.c904f102c250a37c79a4c51e05e216de.jpg"
+  },
+  {
+    "file": "palta-3-04.jpg",
+    "class": 3,
+    "source": "test/images/rotting_62_jpg.rf.a63c9bb3e167296e946c67cd2f42c059.jpg"
+  },
+  {
+    "file": "palta-3-05.jpg",
+    "class": 3,
+    "source": "test/images/rotting_79_jpg.rf.f0f3a6f996d27ba181de2f29fd7c3ae2.jpg"
+  }
+]

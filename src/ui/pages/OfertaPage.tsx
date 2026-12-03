@@ -1,17 +1,6 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-import { AvisoSimulado } from '../layout/AvisoSimulado';
-
-export default function OfertaPage() {
-  const { ofertaId = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Oferta ${ofertaId}`}
-      historia="PB-09"
-      sprint="Sprint 03"
-      descripcion="Detalle de la oferta y botón “Me interesa”."
-    >
-      <AvisoSimulado tipo="publicacion" />
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import {api,errorText} from '../../data/api';
+import {kg,soles,write,type Offer,type Order} from '../../data/commerce';
+import {useAuth} from '../auth';
+export default function OfertaPage(){const {ofertaId=''}=useParams();const {user}=useAuth();const [offer,setOffer]=useState<Offer|null>(null),[quantity,setQuantity]=useState(''),[err,setErr]=useState(''),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);useEffect(()=>{setOffer(null);setMsg('');setErr('');api<Offer>(`/listings/${ofertaId}`).then(setOffer).catch(e=>setErr(errorText(e)));},[ofertaId]);return <div className="view"><div className="head"><h1>Detalle de oferta</h1><Link to="/marketplace">← Volver a ofertas y pedidos</Link></div>{!offer&&<p role="status">{err}</p>}{offer&&<section className="panel"><h2>{offer.destination}</h2><p>{offer.seller} · {offer.batchId}</p><p>Retiro: {offer.pickupDate} · {offer.notes}</p><p>Disponible {kg(offer.available)} · Reservado {kg(offer.reserved)} · Vendido {kg(offer.sold)}</p><strong className="mvp-kpi">{soles(offer.price)}/kg</strong>{user.role==='COMPRADOR'&&<form className="mvp-form" onSubmit={async e=>{e.preventDefault();setErr('');setMsg('');if(Number(quantity)>offer.available){setErr(`Stock insuficiente: solo quedan ${kg(offer.available)} disponibles. Reduce la cantidad solicitada.`);return;}setBusy(true);try{const order=await write<Order>('/orders',{listingId:offer.id,kg:Number(quantity)});setMsg(`Solicitud ${order.id.slice(0,8)} enviada. Consulta Mis pedidos.`);setQuantity('');}catch(x){const message=errorText(x);setErr(/stock insuficiente/i.test(message)?'El stock cambió. Revisa la cantidad disponible y reduce tu solicitud.':message);try{setOffer(await api<Offer>(`/listings/${ofertaId}`));}catch{/* conservar el aviso original */}}finally{setBusy(false);}}}><label>Kilogramos solicitados<input required type="number" min="0.001" step="0.001" value={quantity} onChange={e=>{setQuantity(e.target.value);setErr('');}}/></label><p>Importe previsto: {soles((Number(quantity)||0)*offer.price)}</p><button className="btn" disabled={busy||offer.available<=0||!!msg}>{busy?'Enviando…':'Solicitar compra'}</button><p role="status">{msg}</p>{err&&<p role="status" style={{padding:'8px 12px',borderLeft:'3px solid var(--sim)',background:'var(--sim-soft)',borderRadius:'6px',fontSize:'14px'}}>{err}</p>}</form>}</section>}</div>}

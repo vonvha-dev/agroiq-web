@@ -1,68 +1,10 @@
-import { NavLink, useNavigate } from 'react-router-dom';
-import { EMPRESAS_COMPRADORAS } from '../../config/packings';
-import { useContextoApp, type EmpresaCompradora, type Perfil } from '../contexto';
+import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../auth';
 
-const NAV: Record<Perfil, { a: string; texto: string }[]> = {
-  packing: [
-    { a: '/lotes', texto: 'Lotes' },
-    { a: '/dashboard', texto: 'Dashboard' },
-    { a: '/configuracion', texto: 'Configuración' },
-    { a: '/acerca', texto: 'Acerca' },
-  ],
-  comprador: [
-    { a: '/marketplace', texto: 'Marketplace' },
-    { a: '/acerca', texto: 'Acerca' },
-  ],
-};
-
-export function Cabecera() {
-  const { perfil, cambiarPerfil, empresa, cambiarEmpresa } = useContextoApp();
-  const navegar = useNavigate();
-  const inicio = perfil === 'comprador' ? '/marketplace' : '/lotes';
-
-  return (
-    <header className="top">
-      <div className="wrap">
-        <NavLink className="brand" to={inicio} aria-label="AgroIQ, inicio">
-          Agro<span>IQ</span>
-        </NavLink>
-        <nav className="nav-principal" aria-label="Principal">
-          {NAV[perfil].map((item) => (
-            <NavLink key={item.a} to={item.a}>
-              {item.texto}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="perfil">
-          <label>
-            Perfil
-            <select
-              value={perfil}
-              onChange={(e) => {
-                const nuevo = e.target.value as Perfil;
-                cambiarPerfil(nuevo);
-                navegar(nuevo === 'comprador' ? '/marketplace' : '/lotes');
-              }}
-            >
-              <option value="packing">Packing</option>
-              <option value="comprador">Comprador</option>
-            </select>
-          </label>
-          {perfil === 'comprador' && (
-            <label>
-              Empresa
-              <select
-                value={empresa}
-                onChange={(e) => cambiarEmpresa(e.target.value as EmpresaCompradora)}
-              >
-                {EMPRESAS_COMPRADORAS.map((nombre) => (
-                  <option key={nombre}>{nombre}</option>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
-      </div>
-    </header>
-  );
-}
+const icons: Record<string,string> = {dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',lotes:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',marketplace:'M3 4h2l3 12h11l2-8H6 M9 20h.01 M18 20h.01',reportes:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',configuracion:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M18.4 5.6l-2.1 2.1 M7.7 16.3l-2.1 2.1 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',acerca:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 11v6 M12 7h.01'};
+const roles={ADMIN:'Administrador',SUPERVISOR:'Supervisor',OPERARIO:'Operario',COMPRADOR:'Comprador'};
+export function BrandMark(){return <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M18 6c-4 0-5 6-9 11-4 6 0 13 9 13s13-7 9-13C23 12 22 6 18 6z" fill="#dcebc4"/><circle cx="18" cy="22" r="5" fill="#8a6543"/></svg>}
+function readTheme(){try{return localStorage.getItem('agroiq.theme')==='dark'?'dark':'light';}catch{return 'light';}}
+export function ThemeButton(){const [theme,setTheme]=useState<'light'|'dark'>(readTheme);useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('agroiq.theme',theme);}catch{/* optional preference */}},[theme]);return <button type="button" className="btn ghost theme-switch" title={theme==='light'?'Activar modo oscuro':'Activar modo claro'} onClick={()=>setTheme(t=>t==='light'?'dark':'light')} aria-label={theme==='light'?'Activar modo oscuro':'Activar modo claro'}><span aria-hidden="true">{theme==='light'?'☾':'☀'}</span><span className="nav-text">{theme==='light'?' Oscuro':' Claro'}</span></button>;}
+export function Cabecera({collapsed=false,onToggle}:{collapsed?:boolean;onToggle?:()=>void}={}){const {user,logout}=useAuth();const nav=user.role==='ADMIN'?[['/configuracion','Aprobaciones']]:user.role==='COMPRADOR'?[['/marketplace','Marketplace']]:[['/dashboard','Dashboard'],['/lotes','Lotes'],...(user.role==='SUPERVISOR'?[['/marketplace','Pedidos B2B'],['/reportes','Reportes']]:[]),['/configuracion','Configuración']];return <header className="top"><div className="brand-row"><NavLink aria-label="AgroIQ inicio" className="brand" to={nav[0]?.[0]??'/lotes'}><BrandMark/><span className="brand-word">Agro<b>IQ</b><small>GESTIÓN CIRCULAR</small></span></NavLink>{onToggle&&<button type="button" className="sidebar-toggle btn ghost" aria-expanded={!collapsed} aria-controls="agroiq-nav" aria-label={collapsed?'Expandir menú':'Contraer menú'} title={collapsed?'Expandir menú':'Contraer menú'} onClick={onToggle}><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" strokeWidth="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>}</div><div className="sidebar-label">ESPACIO DE TRABAJO</div><nav id="agroiq-nav" className="nav-principal" aria-label="Principal">{[...nav,['/acerca','Acerca']].map(([a,t])=><NavLink key={a} to={a!} title={t} aria-label={t}><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d={icons[a!.slice(1)]}/></svg><span className="nav-text">{t}</span></NavLink>)}</nav><div className="perfil"><div className="profile-info"><span className="avatar" aria-hidden="true">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><small>{roles[user.role]} · {user.companyName??'Administración'}</small></div></div><div className="profile-actions"><ThemeButton/><button className="btn ghost logout-button" title="Cerrar sesión" aria-label="Cerrar sesión" onClick={logout}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"/></svg><span className="nav-text">Salir</span></button></div><small className="local-label"><span/> Entorno local</small></div></header>;}

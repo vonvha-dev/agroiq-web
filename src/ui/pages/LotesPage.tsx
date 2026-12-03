@@ -1,19 +1,5 @@
-import { Link } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function LotesPage() {
-  return (
-    <EnConstruccion
-      titulo="Lotes de descarte"
-      historia="PB-03 · PB-05"
-      sprint="Sprint 02"
-      descripcion="Registra un lote del área de descarte, carga sus imágenes y obtén su clasificación por tipo de defecto."
-    >
-      <div className="actions">
-        <Link className="btn" to="/lotes/nuevo">
-          Registrar lote
-        </Link>
-      </div>
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {api,errorText,type Batch} from '../../data/api';
+import {kg} from '../../data/commerce';
+export default function LotesPage(){const [rows,setRows]=useState<Batch[]|null>(null),[err,setErr]=useState(''),[query,setQuery]=useState(''),[filter,setFilter]=useState('all');useEffect(()=>{let active=true;api<Batch[]>('/batches').then(x=>{if(active)setRows(x)}).catch(e=>{if(active)setErr(errorText(e))});return()=>{active=false};},[]);const visible=(rows??[]).filter(b=>`${b.id} ${b.origin} ${b.responsable}`.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es'))&&(filter==='all'||(filter==='pending'&&b.total>b.revisadas)||(filter==='empty'&&b.total===0)||(filter==='done'&&b.total>0&&b.total===b.revisadas)));return <div className="view"><div className="head exec-head"><div><div className="eyebrow">OPERACIONES / RECEPCIÓN</div><h1>Lotes de descarte</h1><p>Administra el descarte registrado de tu empresa.</p></div><Link className="btn" to="/lotes/nuevo">+ Registrar lote</Link></div><section className="panel"><div className="table-toolbar"><label>Buscar lote<input type="search" placeholder="Código, procedencia o responsable" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Estado de revisión<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Todos</option><option value="empty">Sin inspecciones</option><option value="pending">Pendientes</option><option value="done">Revisados</option></select></label></div>{err&&<p role="alert" className="inline-error">{err}</p>}{rows===null&&!err?<p role="status">Cargando…</p>:rows&&<><p className="subtle">{visible.length} de {rows.length} lotes · {kg(visible.reduce((a,b)=>a+Number(b.pesoKg),0))} en esta vista</p>{visible.length===0?<p className="empty-state">No hay lotes que coincidan.</p>:<div className="mvp-table"><table><thead><tr><th>Lote / recepción</th><th>Procedencia</th><th>Peso de descarte</th><th>Revisión</th><th>Acción</th></tr></thead><tbody>{visible.map(b=><tr key={b.id}><td><Link to={`/lotes/${b.id}`}><strong>{b.id}</strong></Link><small className="cell-sub">{b.fechaRecepcion}</small></td><td>{b.origin}<small className="cell-sub">{b.responsable}</small></td><td>{kg(b.pesoKg)}</td><td><span className={`state-label ${b.total===0?'neutral':b.revisadas===b.total?'good':'pending'}`}>{b.total===0?'Sin inspecciones':b.revisadas===b.total?'Revisado':'Pendiente'}</span><small className="cell-sub">{b.revisadas}/{b.total} revisadas</small></td><td><Link className="btn ghost" to={`/lotes/${b.id}`}>Abrir →</Link></td></tr>)}</tbody></table></div>}</>}</section></div>}

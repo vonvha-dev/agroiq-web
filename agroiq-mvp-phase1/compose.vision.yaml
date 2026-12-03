@@ -1,0 +1,12 @@
+services:
+  ai-service:
+    environment:
+      AI_MODEL_PATH: /app/models/avocado.pt
+      YOLO_CONFIG_DIR: /tmp/Ultralytics
+      YOLO_AUTOINSTALL: 'false'
+    volumes:
+      - ./ai-service/models:/app/models
+      - ./ai-service/datasets:/app/datasets
+      - ./ai-service/runs:/app/runs
+    healthcheck:
+      start_period: 90s

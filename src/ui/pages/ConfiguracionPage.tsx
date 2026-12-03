@@ -1,15 +1,6 @@
-import { EnConstruccion } from '../components/EnConstruccion';
-import { AvisoSimulado } from '../layout/AvisoSimulado';
-
-export default function ConfiguracionPage() {
-  return (
-    <EnConstruccion
-      titulo="Configuración"
-      historia="PB-08 · PB-11"
-      sprint="Sprints 03–04"
-      descripcion="Precios ilustrativos, modo demo, exportar e importar respaldo y reinicio de datos."
-    >
-      <AvisoSimulado tipo="precios" />
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {api,errorText} from '../../data/api';
+import {useAuth} from '../auth';
+import CatalogPanel from '../components/CatalogPanel';
+interface Registration{id:string;email:string;name:string;role:string;company:string;status:string}
+export default function ConfiguracionPage(){const {user}=useAuth();const [rows,setRows]=useState<Registration[]>([]),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);const admin=user.role==='ADMIN';function refresh(){api<Registration[]>('/admin/registrations').then(setRows).catch(e=>setMsg(errorText(e)));}useEffect(()=>{if(admin)refresh();},[admin]);async function action(id:string,verb:'approve'|'reject'){setBusy(true);setMsg('');try{await api(`/admin/registrations/${id}/${verb}`,{method:'POST'});refresh();setMsg('Solicitud actualizada.');}catch(e){setMsg(errorText(e));}finally{setBusy(false);}}return <div className="view"><div className="head"><h1>{admin?'Aprobación de cuentas':'Configuración'}</h1></div>{admin?<section className="panel"><p>Verifica la identidad y pertenencia a la empresa antes de aprobar. Solicitudes con el mismo nombre y tipo de empresa se vinculan a la empresa existente.</p>{rows.length===0&&<p>No hay solicitudes pendientes.</p>}{rows.map(r=><article className="mvp-registration" key={r.id}><strong>{r.name}</strong><p>{r.email} · {r.company} · {r.role}</p><div className="actions"><button className="btn" disabled={busy} onClick={()=>void action(r.id,'approve')}>Aprobar</button><button className="btn ghost" disabled={busy} onClick={()=>void action(r.id,'reject')}>Rechazar</button></div></article>)}<p role="status">{msg}</p></section>:<CatalogPanel/>}</div>;}

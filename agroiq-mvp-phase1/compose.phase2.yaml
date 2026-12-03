@@ -1,0 +1,13 @@
+services:
+  backend:
+    environment:
+      AGROIQ_ADMIN_EMAIL: ${AGROIQ_ADMIN_EMAIL:-admin@agroiq.local}
+      AGROIQ_ADMIN_PASSWORD: ${AGROIQ_ADMIN_PASSWORD:?Configura AGROIQ_ADMIN_PASSWORD en .env}
+  frontend:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.frontend
+    ports:
+      - '127.0.0.1:3000:80'
+    depends_on:
+      - backend

@@ -38,9 +38,16 @@ export function BarraPasos() {
   const coincidencia = useMatch('/lotes/:id/*');
   const idRuta = coincidencia?.params.id;
 
+  const esListado = pathname === '/lotes' || pathname === '/lotes/';
+  const esNuevo = pathname === '/lotes/nuevo' || pathname === '/lotes/nuevo/';
+  // El listado y el registro nuevo inician un flujo sin lote seleccionado.
+  // En otras rutas (p. ej. Dashboard) conservamos el último lote.
+  const loteActivo = esListado || esNuevo ? null : (idRuta ?? loteContexto);
+
   useEffect(() => {
-    if (idRuta && idRuta !== 'nuevo') fijarLoteContexto(idRuta);
-  }, [idRuta, fijarLoteContexto]);
+    if (esListado || esNuevo) fijarLoteContexto(null);
+    else if (idRuta && idRuta !== 'nuevo') fijarLoteContexto(idRuta);
+  }, [esListado, esNuevo, idRuta, fijarLoteContexto]);
 
   const activo = pasoActivo(pathname);
 
@@ -48,7 +55,7 @@ export function BarraPasos() {
     <nav className="steps" aria-label="Flujo del lote">
       <ol>
         {PASOS.map((paso) => {
-          const ruta = paso.ruta(loteContexto);
+          const ruta = paso.ruta(loteActivo);
           const contenido = (
             <>
               <b aria-hidden="true">{paso.n}</b>
@@ -78,7 +85,19 @@ export function BarraPasos() {
           );
         })}
       </ol>
-      {loteContexto && <p className="contexto">Lote en contexto: {loteContexto}</p>}
+      {(loteActivo || !esListado) && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          {loteActivo && <p className="contexto">Lote en contexto: {loteActivo}</p>}
+          {loteActivo && pathname === '/dashboard' && (
+            <Link to={`/lotes/${loteActivo}`}>Volver a la ficha del lote</Link>
+          )}
+          {!esListado && (
+            <Link className="btn ghost" to="/lotes">
+              <span aria-hidden="true">←</span> Volver a todos los lotes
+            </Link>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

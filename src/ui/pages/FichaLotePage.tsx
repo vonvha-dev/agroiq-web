@@ -1,14 +1,9 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function FichaLotePage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Ficha del lote ${id}`}
-      historia="PB-05"
-      sprint="Sprint 03"
-      descripcion="Trazabilidad del lote: datos de registro, imágenes, clasificación y eventos."
-    />
-  );
-}
+import {useEffect,useState} from 'react';
+import {useParams,Link} from 'react-router-dom';
+import {useAuth} from '../auth';
+import {api,errorText,type Batch} from '../../data/api';
+import {kg} from '../../data/commerce';
+interface Event {kind:string;detail:string;fecha:string;actor:string}
+const eventNames:Record<string,string>={registrado:'Lote registrado',inspeccionada:'Inspección realizada',revisada:'Revisión confirmada',valorizado:'Valorización guardada',publicado:'Oferta publicada',pedido_accepted:'Pedido aceptado',pedido_rejected:'Pedido rechazado',pedido_cancelled:'Pedido cancelado',pedido_completed:'Pedido completado'};
+function dateLabel(raw:string){const iso=raw.replace(' ','T').replace(/([+-]\d\d)$/,'$1:00');const d=new Date(iso);return Number.isFinite(d.getTime())?d.toLocaleString('es-PE',{timeZone:'America/Lima'}):raw;}
+export default function FichaLotePage(){const {id=''}=useParams();const {user}=useAuth();const [b,setB]=useState<Batch|null>(null),[events,setEvents]=useState<Event[]>([]),[err,setErr]=useState('');useEffect(()=>{let active=true;setB(null);setErr('');Promise.all([api<Batch>(`/batches/${id}`),api<Event[]>(`/batches/${id}/events`)]).then(([batch,ev])=>{if(active){setB(batch);setEvents(ev)}}).catch(e=>{if(active)setErr(errorText(e))});return()=>{active=false};},[id]);return <div className="view"><div className="head exec-head"><div><div className="eyebrow">OPERACIONES / FICHA DEL LOTE</div><h1>{id}</h1><p>{b?.packing??user.companyName}</p></div></div>{err&&<p role="alert" className="inline-error">{err}</p>}{!b&&!err&&<p role="status">Cargando lote…</p>}{b&&<><div className="grid3"><section className="panel exec-kpi"><span>Peso de descarte</span><strong>{kg(b.pesoKg)}</strong><small>Registrado en recepción</small></section><section className="panel exec-kpi"><span>Inspecciones</span><strong>{b.total}</strong><small>Imágenes analizadas</small></section><section className="panel exec-kpi"><span>Pendientes</span><strong>{b.total-b.revisadas}</strong><small>{b.revisadas} revisadas</small></section></div><section className="panel"><h2>Datos de recepción</h2><dl className="batch-details"><div><dt>Procedencia</dt><dd>{b.origin}</dd></div><div><dt>Fecha de recepción</dt><dd>{b.fechaRecepcion}</dd></div><div><dt>Responsable</dt><dd>{b.responsable}</dd></div><div><dt>Observaciones</dt><dd>{b.observaciones||'Sin observaciones'}</dd></div></dl><div className="actions"><Link className="btn" to={`/lotes/${id}/imagenes`}>Inspeccionar fruta</Link><Link className="btn ghost" to={`/lotes/${id}/clasificacion`}>Ver clasificación</Link>{user.role==='SUPERVISOR'&&<Link className="btn ghost" to={`/reportes?lote=${encodeURIComponent(id)}`}>Exportar reporte del lote</Link>}</div></section><section className="panel"><h2>Trazabilidad</h2>{events.length===0?<p className="empty-state">Sin eventos registrados.</p>:<ol className="timeline">{events.map((e,i)=><li key={i}><strong>{eventNames[e.kind]??e.kind}</strong><p>{e.detail}</p><small>{e.actor} · {dateLabel(e.fecha)} (Lima)</small></li>)}</ol>}</section></>}</div>;}

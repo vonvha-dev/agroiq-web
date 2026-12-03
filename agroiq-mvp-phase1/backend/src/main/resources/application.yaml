@@ -1,0 +1,18 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  application:
+    name: agroiq-backend
+  datasource:
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 5
+  flyway:
+    enabled: true
+server:
+  error:
+    include-message: never
+agroiq:
+  ai-base-url: ${AI_BASE_URL:http://ai-service:8000}

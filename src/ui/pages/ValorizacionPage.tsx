@@ -1,17 +1,23 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-import { AvisoSimulado } from '../layout/AvisoSimulado';
-
-export default function ValorizacionPage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Valorización · ${id}`}
-      historia="PB-08"
-      sprint="Sprint 03"
-      descripcion="Destino sugerido para cada fracción del lote y su valor de referencia."
-    >
-      <AvisoSimulado tipo="precios" />
-    </EnConstruccion>
-  );
+import {useEffect,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import {api,errorText} from '../../data/api';
+import {kg,soles,write,type Valuation} from '../../data/commerce';
+import {CLASES} from '../../domain/catalogos';
+import {useAuth} from '../auth';
+export default function ValorizacionPage(){
+ const {id=''}=useParams();const {user}=useAuth();const [data,setData]=useState<Valuation|null>(null),[mode,setMode]=useState<'REAL'|'ESTIMATED'>('REAL'),[weights,setWeights]=useState<Record<string,string>>({}),[err,setErr]=useState(''),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
+ function apply(v:Valuation){setData(v);setMode(v.valuation?.mode??'REAL');setWeights(Object.fromEntries(v.lines.map(l=>[l.destinationId,String(l.kg)])));}
+ useEffect(()=>{setData(null);setErr('');setMsg('');api<Valuation>(`/batches/${id}/valuation`).then(apply).catch(e=>setErr(errorText(e)));},[id]);
+ const editable=user.role==='SUPERVISOR'&&!data?.locked;
+ const destinations=data?.catalog.destinations.filter(d=>d.active)??[];
+ const total=destinations.reduce((s,d)=>s+(Number(weights[d.id])||0),0);
+ const pending=data?.counts.find(c=>c.category==='pendiente')?.total??0;
+ const sample=data?.counts.filter(c=>c.category!=='pendiente').reduce((s,c)=>s+c.total,0)??0;
+ async function save(){setBusy(true);setErr('');setMsg('');try{apply(await write<Valuation>(`/batches/${id}/valuation`,{mode,lines:destinations.map(d=>({destinationId:d.id,kg:Number(weights[d.id]||0)}))},'PUT'));setMsg('Valorización guardada en PostgreSQL.');}catch(e){setErr(errorText(e));}finally{setBusy(false);}}
+ return <div className="view"><div className="head"><h1>Valorización · {id}</h1><p>Precios de referencia configurables. No son cotizaciones de mercado.</p></div><p role="alert">{err}</p>{data&&<><div className="grid3"><section className="panel"><h2>Peso registrado</h2><strong className="mvp-kpi">{kg(data.weightKg)}</strong></section><section className="panel"><h2>Muestra revisada</h2><strong className="mvp-kpi">{sample} frutas</strong><p>{pending} pendientes</p></section><section className="panel"><h2>Valor guardado</h2><strong className="mvp-kpi">{soles(data.valuation?.gross??0)}</strong></section></div>
+ <section className="panel"><h2>Evidencia de clasificación</h2>{data.counts.map(c=><p key={c.category}>{CLASES.find(x=>x.id===c.category)?.nombre??'Pendiente'}: {c.total}</p>)}<p className="sim">Una fotografía no representa todo el lote. La estimación supone una muestra representativa y pesos individuales similares; no mide kilogramos reales. La fruta sin regla de destino queda fuera de la estimación (plagas, por defecto).</p></section>
+ {editable&&<section className="panel"><h2>Distribuir por destino</h2><form className="mvp-form" onSubmit={e=>{e.preventDefault();void save();}}><label>Modalidad<select value={mode} onChange={e=>setMode(e.target.value as 'REAL'|'ESTIMATED')}><option value="REAL">Peso real separado</option><option value="ESTIMATED">Estimación por muestra revisada</option></select></label>{mode==='REAL'?<><p>Introduce únicamente cantidades efectivamente pesadas y separadas. Puedes dejar parte del lote sin asignar.</p>{destinations.map(d=><label key={d.id}>{d.name} · {soles(d.price)}/kg<input type="number" min="0" max={data.weightKg} step="0.001" value={weights[d.id]??''} onChange={e=>setWeights(w=>({...w,[d.id]:e.target.value}))}/></label>)}<p>Distribuido: {kg(total)} · Sin asignar: {kg(data.weightKg-total)}</p></>:<><p>Se utilizarán las reglas vigentes del catálogo y las {sample} inspecciones revisadas. {sample<30?'Muestra pequeña: proyección exploratoria, no apta para decisiones comerciales.':''}</p><p>{pending>0?'Revisa todas las inspecciones pendientes antes de estimar.':''}</p></>}
+ <button className="btn" disabled={busy||(mode==='REAL'&&(total<=0||total>data.weightKg+1e-9))||(mode==='ESTIMATED'&&(pending>0||sample===0))}>{busy?'Guardando…':'Calcular y guardar'}</button></form><p role="status">{msg}</p><Link to="/configuracion">Configurar destinos y precios</Link></section>}
+ {!editable&&<p>{data.locked?'Valorización bloqueada: ya existen ofertas.':'Solo el supervisor puede modificar la valorización.'}</p>}
+ {data.valuation&&<section className="panel"><h2>Valorización guardada · {data.valuation.mode==='REAL'?'Peso real':'Estimación'}</h2><p>Muestra al guardar: {data.valuation.sampleCount} · Sin asignar: {kg(data.weightKg-data.valuation.totalKg)}</p><div className="mvp-table"><table><thead><tr><th>Destino</th><th>Peso</th><th>Precio/kg</th><th>Valor</th></tr></thead><tbody>{data.lines.map(l=><tr key={l.id}><td>{l.destination}</td><td>{kg(l.kg)}</td><td>{soles(l.price)}</td><td>{soles(l.value)}</td></tr>)}</tbody></table></div><p>Valor bruto: <strong>{soles(data.valuation.gross)}</strong> · Comisión potencial: {soles(data.valuation.gross*.04)} · Neto potencial: {soles(data.valuation.gross-Math.round(data.valuation.gross*4)/100)}</p><p>Importes de referencia; la comisión efectiva se calcula por pedido completado.</p><Link className="btn" to={`/lotes/${id}/publicacion`}>Ir a publicación B2B</Link></section>}</>}</div>;
 }

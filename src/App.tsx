@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ContextoAppProvider } from './ui/contexto';
 import { Layout } from './ui/layout/Layout';
+import { AuthGate } from './ui/auth';
 
 const LotesPage = lazy(() => import('./ui/pages/LotesPage'));
 const NuevoLotePage = lazy(() => import('./ui/pages/NuevoLotePage'));
@@ -15,12 +16,14 @@ const MarketplacePage = lazy(() => import('./ui/pages/MarketplacePage'));
 const OfertaPage = lazy(() => import('./ui/pages/OfertaPage'));
 const ConfiguracionPage = lazy(() => import('./ui/pages/ConfiguracionPage'));
 const AcercaPage = lazy(() => import('./ui/pages/AcercaPage'));
+const ReportesPage = lazy(() => import('./ui/pages/ReportesPage'));
 const NoEncontradaPage = lazy(() => import('./ui/pages/NoEncontradaPage'));
 
 /** Rutas de docs/01 §8. HashRouter funciona en GitHub Pages y abierto como archivo. */
 export function App() {
   return (
     <HashRouter>
+      <AuthGate>
       <ContextoAppProvider>
         <Routes>
           <Route element={<Layout />}>
@@ -32,6 +35,7 @@ export function App() {
             <Route path="lotes/:id/clasificacion" element={<ClasificacionPage />} />
             <Route path="lotes/:id/valorizacion" element={<ValorizacionPage />} />
             <Route path="lotes/:id/publicacion" element={<PublicacionPage />} />
+            <Route path="reportes" element={<ReportesPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="marketplace" element={<MarketplacePage />} />
             <Route path="marketplace/:ofertaId" element={<OfertaPage />} />
@@ -41,6 +45,7 @@ export function App() {
           </Route>
         </Routes>
       </ContextoAppProvider>
+      </AuthGate>
     </HashRouter>
   );
 }

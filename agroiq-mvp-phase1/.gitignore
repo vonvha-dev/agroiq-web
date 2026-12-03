@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+**/target/
+**/__pycache__/
+*.pyc
+*.pt
+*.onnx
+*.pth
+
+/backups/
+__pycache__/

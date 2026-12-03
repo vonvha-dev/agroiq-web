@@ -1,17 +1,7 @@
-import { useParams } from 'react-router-dom';
-import { EnConstruccion } from '../components/EnConstruccion';
-import { AvisoSimulado } from '../layout/AvisoSimulado';
-
-export default function PublicacionPage() {
-  const { id = '' } = useParams();
-  return (
-    <EnConstruccion
-      titulo={`Publicación B2B · ${id}`}
-      historia="PB-09"
-      sprint="Sprint 03"
-      descripcion="Una oferta activa por destino, con la comisión de prueba del 4 %."
-    >
-      <AvisoSimulado tipo="publicacion" />
-    </EnConstruccion>
-  );
-}
+import {useEffect,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import {api,errorText} from '../../data/api';
+import {kg,soles,today,write,type Valuation,type Offer,type Line} from '../../data/commerce';
+import {useAuth} from '../auth';
+function PublishForm({line,id,done}:{line:Line;id:string;done:()=>void}){const [price,setPrice]=useState(String(line.price)),[date,setDate]=useState(today()),[notes,setNotes]=useState(''),[eligible,setEligible]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState('');return <form className="mvp-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setErr('');try{await write(`/batches/${id}/listings`,{lineId:line.id,price:Number(price),pickupDate:date,notes,eligible});done();}catch(x){setErr(errorText(x));}finally{setBusy(false);}}}><label>Precio de venta S/ por kg<input type="number" required min="0.01" step="0.01" value={price} onChange={e=>setPrice(e.target.value)}/></label><label>Fecha de retiro<input type="date" min={today()} required value={date} onChange={e=>setDate(e.target.value)}/></label><label>Condiciones de entrega<textarea maxLength={1000} value={notes} onChange={e=>setNotes(e.target.value)}/></label><label style={{display:'flex',alignItems:'center'}}><input type="checkbox" checked={eligible} onChange={e=>setEligible(e.target.checked)}/> Confirmo que el peso es real y que la fracción ha sido evaluada y es apta para el destino indicado.</label><button className="btn" disabled={!eligible||busy}>{busy?'Publicando…':'Publicar oferta'}</button><p role="alert">{err}</p></form>}
+export default function PublicacionPage(){const {id=''}=useParams();const {user}=useAuth();const [data,setData]=useState<Valuation|null>(null),[offers,setOffers]=useState<Offer[]>([]),[err,setErr]=useState('');function refresh(){setErr('');Promise.all([api<Valuation>(`/batches/${id}/valuation`),api<Offer[]>(`/batches/${id}/listings`)]).then(([v,o])=>{setData(v);setOffers(o);}).catch(e=>setErr(errorText(e)));}useEffect(()=>{setData(null);setOffers([]);refresh();},[id]);return <div className="view"><div className="head"><h1>Publicación B2B · {id}</h1><p className="sim">La plataforma no procesa pagos. La IA no certifica inocuidad.</p></div><p role="alert">{err}</p>{data&&<>{!data.valuation&&<p>Primero guarda una valorización.</p>}{data.valuation?.mode==='ESTIMATED'&&<p>La estimación no es publicable. Registra pesos reales.</p>}<Link className="btn ghost" to={`/lotes/${id}/valorizacion`}>Volver a valorización</Link>{data.lines.map(l=>{const o=offers.find(x=>x.lineId===l.id);return <section className="panel" key={l.id}><h2>{l.destination}</h2><p>{kg(l.kg)} · Referencia {soles(l.price)}/kg</p>{o?<><p>Oferta publicada a {soles(o.price)}/kg · Retiro {o.pickupDate}</p><div className="grid3"><p>Disponible: <strong>{kg(o.available)}</strong></p><p>Reservado: <strong>{kg(o.reserved)}</strong></p><p>Vendido: <strong>{kg(o.sold)}</strong></p></div></>:user.role==='SUPERVISOR'&&data.valuation?.mode==='REAL'?<PublishForm line={l} id={id} done={refresh}/>:<p>No publicado.</p>}</section>;})}{user.role==='SUPERVISOR'&&<Link className="btn" to="/marketplace">Gestionar ofertas y pedidos</Link>}</>}</div>}

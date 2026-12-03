@@ -1,12 +1,5 @@
-import { EnConstruccion } from '../components/EnConstruccion';
-
-export default function NuevoLotePage() {
-  return (
-    <EnConstruccion
-      titulo="Registrar un lote"
-      historia="PB-03"
-      sprint="Sprint 02"
-      descripcion="Formulario de registro con ID LT-AAAA-NNNN correlativo."
-    />
-  );
-}
+import {useState,type FormEvent} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {api,errorText,jsonBody,type Batch} from '../../data/api';
+import {useAuth} from '../auth';
+export default function NuevoLotePage(){const {user}=useAuth();const nav=useNavigate();const [busy,setBusy]=useState(false),[err,setErr]=useState('');async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);setBusy(true);setErr('');try{const b=await api<Batch>('/batches',{method:'POST',body:jsonBody({...Object.fromEntries(f),pesoKg:Number(f.get('pesoKg'))})});nav(`/lotes/${b.id}`);}catch(e){setErr(errorText(e));}finally{setBusy(false);}}return <div className="view"><div className="head"><h1>Registrar un lote</h1><p>{user.companyName} · Palta Hass</p></div><section className="panel"><form className="mvp-form" onSubmit={submit}><label>Procedencia o proveedor<input name="origin" required maxLength={180}/></label><label>Fecha de recepción<input type="date" name="fechaRecepcion" required defaultValue={new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}/></label><label>Peso del lote de descarte (kg)<input name="pesoKg" type="number" min="0.001" max="100000000" step="0.001" required/></label><p>Registra solo el peso de las paltas rechazadas del proceso habitual del packing, no el peso total recibido. No todo el descarte es inutilizable.</p><label>Observaciones<textarea name="observaciones" maxLength={2000}/></label><button className="btn" disabled={busy}>{busy?'Guardando…':'Guardar lote'}</button><p role="alert">{err}</p></form></section></div>;}

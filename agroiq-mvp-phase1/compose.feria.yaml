@@ -1,0 +1,4 @@
+# Conserva el volumen original pgdata. El nombre de feria puede cambiarse para otro ensayo.
+volumes:
+  pgdata:
+    name: ${AGROIQ_FERIA_VOLUME:-agroiq-feria-pgdata}
