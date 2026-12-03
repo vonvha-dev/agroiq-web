@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "FERIA=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml -f compose.feria.yaml"
+set "FERIA=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml -f compose.feria.yaml -f compose.edge.yaml"
 if not exist backups mkdir backups
 set "OUT=backups\agroiq-%RANDOM%-%RANDOM%"
 if exist "%OUT%" exit /b 1

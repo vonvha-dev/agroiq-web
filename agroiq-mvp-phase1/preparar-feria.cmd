@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "BASE=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml"
+set "BASE=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml -f compose.edge.yaml"
 set "FERIA=%BASE% -f compose.feria.yaml"
 if not defined AGROIQ_FERIA_VOLUME set "AGROIQ_FERIA_VOLUME=agroiq-feria-pgdata"
 if /i "%AGROIQ_FERIA_VOLUME%"=="agroiq-mvp_pgdata" (echo El volumen original no se puede usar para la feria. & exit /b 1)
@@ -19,7 +19,7 @@ if /i not "%CONFIRM%"=="FERIA" exit /b 1
 docker compose %FERIA% config --quiet
 if errorlevel 1 goto fail
 echo Compilando imagenes con los cambios finales. Se necesita internet si faltan dependencias.
-docker compose %BASE% build backend frontend ai-service
+docker compose %BASE% build backend frontend ai-service edge-service
 if errorlevel 1 goto fail
 docker compose %BASE% down
 if errorlevel 1 goto fail

@@ -1,0 +1,47 @@
+# Estacion de inspeccion secuencial (edge-service).
+# Se agrega a la lista de archivos de compose junto a los demas.
+services:
+  edge-service:
+    build: ./edge-service
+    environment:
+      AI_MODEL_PATH: /app/models/avocado.pt
+      EDGE_DEVICE: cuda
+      BACKEND_URL: http://backend:8080
+      # URL de camara por defecto (opcional; la web puede enviar otra al iniciar)
+      EDGE_CAMARA_DEFECTO: ${EDGE_CAMARA_DEFECTO:-}
+            # Parametros de inspeccion (ajustables sin tocar el codigo)
+      EDGE_CONFIANZA_MIN: '0.7'        # confianza minima de YOLO
+      EDGE_AREA_MIN: '0.15'            # la deteccion debe ocupar >= 15 % de la zona
+      EDGE_FRAMES_CONFIRMACION: '5'
+      EDGE_FRAMES_AUSENCIA: '8'
+      EDGE_ZONA_ANCHO: '0.5'
+      EDGE_ZONA_ALTO: '0.8'
+      # Detector de presencia (comparacion con el fondo vacio)
+      EDGE_FRAMES_CALIBRACION: '15'    # frames promediados como referencia (~1 s)
+      EDGE_UMBRAL_PIXEL: '25'          # diferencia de gris (0-255) para contar un pixel como cambio
+      EDGE_PRESENCIA_MIN: '0.12'       # fraccion de la zona que debe cambiar para "hay objeto"
+      # Igual que ai-service: Ultralytics sin escribir en /root ni instalar paquetes
+      YOLO_CONFIG_DIR: /tmp/Ultralytics
+      YOLO_AUTOINSTALL: 'false'
+    gpus: all
+    volumes:
+      # Mismo modelo que ai-service, en solo lectura
+      - ./ai-service/models:/app/models:ro
+    ports:
+      # Solo para pruebas desde la PC (Swagger en http://localhost:8100/docs).
+      # La web accede por Nginx en /edge/, no por este puerto.
+      - '127.0.0.1:8100:8100'
+    depends_on:
+      - backend
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8100/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  # El frontend (Nginx) debe arrancar despues del edge-service,
+  # porque reenviara las rutas /edge/ hacia el.
+  frontend:
+    depends_on:
+      - edge-service

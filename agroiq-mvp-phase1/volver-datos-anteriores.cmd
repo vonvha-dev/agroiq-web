@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "BASE=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml"
+set "BASE=-f compose.yaml -f compose.gpu.yaml -f compose.vision.yaml -f compose.phase2.yaml -f compose.edge.yaml"
 set /p "CONFIRM=Escribe VOLVER para cambiar al volumen original sin borrar el de feria: "
 if /i not "%CONFIRM%"=="VOLVER" exit /b 1
 docker volume inspect agroiq-mvp_pgdata >nul 2>&1
